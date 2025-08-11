@@ -39,12 +39,13 @@ for j in master:
     for i in arr:
         if j.variety==i[0]:
             for x in range(1,5):
-                if i[x] != " " and i[x] not in j.notes:
-                    j.appendNote(i[x])
-                    index = j.notes.index(i[x])
+                note = i[x].strip().lower()
+                if note and note not in j.notes:
+                    j.appendNote(note)
+                    index = j.notes.index(note)
                     j.freqs[index] +=1
-                elif i[x] != " " and i[x] in j.notes:
-                    index = j.notes.index(i[x])
+                elif note and note in j.notes:
+                    index = j.notes.index(note)
                     j.freqs[index] +=1
     j.freqs = removeVals(j.freqs, 0)
     
@@ -54,23 +55,23 @@ compatible = []
 compatibilities = []
 for j in master:
     for i in i_args:
-        if i in j.notes and j.variety not in compatible:
+        # ensure each varietal is added only once (case-insensitive)
+        if i.lower() in j.notes and j not in compatible:
             compatible.append(j)
 for j in compatible:
     for q in j.notes:
         for i in i_args:
-            if q==i and q not in j.match:
-                #j.match.append(q)
+            if q == i.lower() and q not in j.match:
                 j.match.append(j.freqs[j.notes.index(q)]/sum(j.freqs))
     compatibilities.append(sum(j.match))
 #print(compatible[20].variety, compatible[20].match)
 print("Best matching varietals are:")
-highest = heapq.nlargest(5,compatibilities)
-matches = []
-for i in highest:
-    for j in compatible:
-        if sum(j.match)==i:
-            print(j.variety, str(i/sum(highest))+"%")
+# rank varietals by their compatibility score and show top five
+ranked = sorted(((sum(j.match), j.variety) for j in compatible), reverse=True)
+top_five = ranked[:5]
+total = sum(score for score, _ in top_five) or 1
+for score, variety in top_five:
+    print(variety, f"{score/total*100}%")
 
 
         
